@@ -205,7 +205,14 @@ pub fn select_video_encoder(
     let height = media.height.unwrap_or(1080) & !1;
     let fps = media.fps.unwrap_or(30.0);
     for candidate in listed_hardware_encoders(ffmpeg_bin) {
-        if probe_encoder(ffmpeg_bin, candidate, plan, width.max(16), height.max(16), fps) {
+        if probe_encoder(
+            ffmpeg_bin,
+            candidate,
+            plan,
+            width.max(16),
+            height.max(16),
+            fps,
+        ) {
             return candidate;
         }
     }

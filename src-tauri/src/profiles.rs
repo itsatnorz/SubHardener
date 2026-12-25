@@ -141,7 +141,6 @@ pub fn append_video_encoder_args(args: &mut Vec<String>, plan: &ResolvedEncoding
     args.extend(["-pix_fmt".into(), plan.encoder.pixel_format().into()]);
 }
 
-
 #[derive(Debug, Clone)]
 pub struct ResolvedAudioPlan {
     pub audio_index: usize,
