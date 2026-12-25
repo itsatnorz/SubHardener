@@ -375,12 +375,12 @@ input[type="range"] { display: block; width: 100%; accent-color: var(--accent); 
   height: 40px; position: relative; overflow: hidden;
   display: flex; justify-content: center; align-items: flex-end;
   padding: 0 14px 12px;
-  background: linear-gradient(180deg, #0a141b 0%, #10222b 55%, #0b171d 100%);
+  background: linear-gradient(180deg,#2b4a6f 0%,#7a5a7e 45%,#e08a4c 78%,#3a2c33 100%);
 }
 .film-grain { display: none; }
 #preview-text {
   position: relative; max-width: 95%;
-  background: rgba(0, 0, 0, .72); border-radius: 7px; padding: 5px 16px;
+  background: transparent; text-shadow: 0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6);
   color: #fff; font-size: 15px; font-weight: 700; text-align: center; line-height: 1.5;
 }
 .preview-caption { display: none; }
