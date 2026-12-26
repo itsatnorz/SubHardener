@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.3.0 — Unreleased
+## v1.3.0 — 2026-12-26
 
 ### Added
 - Opt-in Eco mode for software encoding: caps libx264 threads to at most half the logical cores, caps x264 lookahead/references/B-frames only on compatible presets, and lowers FFmpeg process priority on Windows.
