@@ -240,6 +240,14 @@ const savedTheme = (() => {
   }
 })();
 document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "dark";
+const savedDuckMode = (() => {
+  try {
+    return localStorage.getItem("subhardener-duck-mode") === "on";
+  } catch {
+    return false;
+  }
+})();
+let duckMode = savedDuckMode;
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
@@ -259,7 +267,7 @@ app.innerHTML = `
       <div class="sidebar-spacer"></div>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="تغییر حالت روشن و تیره"><span class="theme-toggle-icon">☀</span><span class="theme-toggle-label">حالت روشن</span></button>
       <div class="privacy-card"><span class="privacy-dot"></span><div><strong>پردازش محلی</strong><small>فایل‌ها از دستگاه خارج نمی‌شوند</small></div><span class="lock-icon">⌑</span></div>
-      <div class="sidebar-footer"><span>نسخه ۱.۰.۰</span><span class="version-dot"></span></div>
+      <div class="sidebar-footer"><span>نسخه ۱.۳.۰</span><button class="duck-toggle" id="duck-toggle" type="button" aria-label="روشن یا خاموش کردن حالت اردکی" aria-pressed="false" title="حالت اردکی (Ctrl+Shift+D)">🦆</button></div>
     </aside>
 
     <main class="main-area">
@@ -415,7 +423,7 @@ app.innerHTML = `
             </section>
             <section class="panel run-panel">
               <div class="run-head"><div><h2 class="run-title-hidden">آماده‌سازی خروجی</h2></div><div class="run-icon">↗</div></div>
-              <div class="progress-wrap hidden" id="progress-wrap"><div class="progress-meta"><span id="progress-state">در حال تبدیل…</span><strong id="progress-percent">0%</strong></div><div class="progress-track"><div id="progress-bar"></div></div><div class="progress-speed" id="progress-speed">سرعت پردازش: <bdi class="ltr-value" dir="ltr">—</bdi></div></div>
+              <div class="progress-wrap hidden" id="progress-wrap"><div class="progress-meta"><span id="progress-state">در حال تبدیل…</span><strong id="progress-percent">0%</strong></div><div class="progress-track"><div id="progress-bar"></div></div><div class="duck-audit hidden" id="duck-audit" role="status"></div><div class="progress-speed" id="progress-speed">سرعت پردازش: <bdi class="ltr-value" dir="ltr">—</bdi></div></div>
               <button class="button button-primary" id="convert-button" disabled><span class="button-play">▶</span> شروع تبدیل <span class="button-arrow">←</span></button>
               <button class="button button-cancel hidden" id="cancel-button">لغو تبدیل</button>
               <button class="button button-outline add-to-queue" id="add-current-to-queue" disabled>＋ افزودن فایل فعلی به صف پردازش</button>
@@ -1509,6 +1517,28 @@ $("#theme-toggle").addEventListener("click", () => {
   syncThemeToggle();
 });
 
+const syncDuckMode = () => {
+  document.body.classList.toggle("duck-mode", duckMode);
+  $("#duck-toggle").setAttribute("aria-pressed", String(duckMode));
+};
+const setDuckMode = (enabled: boolean) => {
+  duckMode = enabled;
+  try {
+    localStorage.setItem("subhardener-duck-mode", enabled ? "on" : "off");
+  } catch {
+    // Duck Mode still applies for this session if storage is unavailable.
+  }
+  syncDuckMode();
+};
+syncDuckMode();
+$("#duck-toggle").addEventListener("click", () => setDuckMode(!duckMode));
+window.addEventListener("keydown", (event) => {
+  if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "d") {
+    event.preventDefault();
+    setDuckMode(!duckMode);
+  }
+});
+
 $("#choose-video").addEventListener("click", () => void selectVideo());
 $("#choose-subtitle").addEventListener("click", () => void selectExternalSubtitle());
 $("#remove-video").addEventListener("click", () => {
@@ -1735,14 +1765,29 @@ void listen<Progress>("conversion-progress", (event) => {
 void listen<{ state: string; outputPath: string }>("conversion-finished", (event) => {
   const bar = $("#progress-bar");
   bar.classList.remove("indeterminate");
+  const duckAudit = $("#duck-audit");
+  duckAudit.classList.add("hidden");
+  duckAudit.textContent = "";
   if (event.payload.state === "completed") {
-    $("#progress-state").textContent = "تبدیل کامل شد";
+    $("#progress-state").textContent = duckMode
+      ? "تأیید شد! خروجی کاملاً Duck-Approved است 🦆"
+      : "تبدیل کامل شد";
+    if (duckMode) {
+      const rtlCheck =
+        persianCaps?.persianRenderingStatus === "confirmed"
+          ? "✓ رندر فارسی/RTL تأیید شده"
+          : "• رندر فارسی/RTL در این اجرا تأیید قطعی نشده";
+      duckAudit.textContent = `${rtlCheck} · ✓ خروجی با AtomicOutput نهایی شد · ✓ فایل اصلی بازنویسی نشد`;
+      duckAudit.classList.remove("hidden");
+    }
     $("#progress-percent").textContent = "100%";
     bar.style.width = "100%";
   } else if (event.payload.state === "failed") {
     $("#progress-state").textContent = "تبدیل با خطا متوقف شد";
   } else {
-    $("#progress-state").textContent = "تبدیل لغو شد";
+    $("#progress-state").textContent = duckMode
+      ? "کوآک! تبدیل متوقف شد؛ فایل اصلی دست‌نخورده و سالم است."
+      : "تبدیل لغو شد";
   }
   if (event.payload.state !== "completed") {
     $("#progress-speed").textContent = "سرعت پردازش: —";

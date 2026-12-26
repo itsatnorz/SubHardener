@@ -661,3 +661,21 @@ h1 em { color: var(--accent-strong); font-style: normal; }
 .queue-job-actions { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
 .queue-job-actions .button { padding: 6px 11px; font-size: 10.5px; }
 .queue-job-remove { margin-right: 0; }
+
+/* Duck Mode: CSS variables only; no extra assets, libraries, or animation. */
+body.duck-mode {
+  --accent: #f2b705;
+  --accent-strong: #ffc61a;
+  --accent-soft: rgba(242, 183, 5, 0.18);
+}
+html[data-theme="light"] body.duck-mode {
+  --accent: #c98a00;
+  --accent-strong: #e0a100;
+  --accent-soft: rgba(201, 138, 0, 0.16);
+}
+.duck-toggle {
+  margin-right: auto; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel); padding: 2px 7px; line-height: 1.4;
+}
+.duck-toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.duck-audit { margin-top: 7px; color: var(--accent-strong); font-size: 10.5px; line-height: 1.7; }

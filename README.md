@@ -73,7 +73,7 @@ Both editions bundle FFmpeg and the Vazirmatn font — **nothing else to install
 2. Run it. If SmartScreen appears: **More info → Run anyway**.
 3. Open SubHardener, drop a video + subtitle, preview, convert. Done. 🍿
 
-Requires Windows 10/11 x64. WebView2 Runtime is normally already present.
+Windows editions require Windows 10/11 x64; WebView2 Runtime is normally already present. Ubuntu `.deb`/AppImage builds use system FFmpeg/FFprobe with libass, libx264, and AAC support.
 
 ## 🛠️ Build from source
 
