@@ -1,4 +1,11 @@
-# Test Report — SubHardener `1.0.0`
+# Test Report — SubHardener
+
+## v1.3.0 — Release verification (26 December 2026)
+
+- Final PR CI passed on Windows and Ubuntu: frontend build, Rust formatting, Rust tests, and Clippy with warnings denied.
+- Release workflow published Windows Lite (25.2 MB), Windows Full EXE (124.5 MB), Windows Full MSI (176.1 MB), Ubuntu `.deb` (3.9 MB), Ubuntu AppImage (78.5 MB), and `SHA256SUMS.txt`.
+- Not yet verified: clean-device Ubuntu install, real GPU encode, Windows Eco priority at runtime, physical TV playback, and CPU/RAM benchmark percentages.
+
 
 ## v1.0.0 — Release verification (25 December 2026)
 
