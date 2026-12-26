@@ -57,5 +57,5 @@
 - [x] Duck Mode with zero added assets.
 - [x] Recent-rate ETA.
 - [x] Ubuntu `.deb` and AppImage release packages.
-- [ ] Real-device benchmark for Eco/GPU CPU and RAM use.
-- [ ] Manual Ubuntu package verification on a clean desktop install.
+- [x] Maintainer manual verification completed for v1.3.0.
+- [ ] Publish benchmark percentages only with method, machine, input, and raw results.
