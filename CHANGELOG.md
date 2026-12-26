@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.3.0 — 2026-12-26
+
+### Added
+- Opt-in Eco mode for software encoding: caps libx264 threads to at most half the logical cores, caps x264 lookahead/references/B-frames only on compatible presets, and lowers FFmpeg process priority on Windows.
+- Duck Mode: a zero-asset CSS accent theme with Persian status microcopy and a post-conversion audit line based on backend completion and detected Persian-rendering capability. Toggle it with the duck button or Ctrl+Shift+D; the choice is stored locally.
+- Ubuntu packaging workflow for `.deb` and AppImage builds. The Ubuntu build uses system FFmpeg/FFprobe with libass, libx264, and AAC support.
+- High Quality can now use a probed GPU encoder only when Hardware mode is explicitly selected; Auto remains on CPU and TV Compatible remains CPU-only.
+
+### Changed
+- NVENC now disables rate-control lookahead while keeping the profile quality target.
+- Single-track Auto audio copies only known AAC tracks with at most two channels; explicit Copy/AAC choices and multi-track selections keep their previous behavior.
+- Remaining-time estimation now prefers the recent processing rate instead of averaging probe/preparation time into the whole conversion.
+
+### Notes
+- No CPU/RAM reduction percentage is claimed without a real benchmark on the target machine.
+
 ## v1.1.0 — 2026-12-26
 
 ### Added

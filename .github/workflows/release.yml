@@ -136,8 +136,41 @@ jobs:
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
           if-no-files-found: error
+  ubuntu:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          ffmpeg -hide_banner -filters | grep -w subtitles
+          ffmpeg -hide_banner -encoders | grep -w libx264
+          ffmpeg -hide_banner -encoders | grep -w aac
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test
+        working-directory: src-tauri
+      - name: Build deb and AppImage
+        run: npm run tauri build -- --bundles deb,appimage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-ubuntu
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
   publish:
-    needs: [lite, full]
+    needs: [lite, full, ubuntu]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -151,6 +184,10 @@ jobs:
         with:
           name: release-full
           path: dist/full
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-ubuntu
+          path: dist/ubuntu
       - name: Rename installers and checksum
         shell: bash
         run: |
@@ -168,6 +205,14 @@ jobs:
             base=$(basename "$f" .msi)
             cp "$f" "release/${base}-full.msi"
           done
+          for f in $(find dist/ubuntu -name '*.deb'); do
+            base=$(basename "$f" .deb)
+            cp "$f" "release/${base}-ubuntu.deb"
+          done
+          for f in $(find dist/ubuntu -name '*.AppImage'); do
+            base=$(basename "$f" .AppImage)
+            cp "$f" "release/${base}-ubuntu.AppImage"
+          done
           cd release
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -184,6 +229,6 @@ jobs:
           **Lite (~25 MB, recommended):** minimal bundled FFmpeg, NSIS installer.
           **Full (~300 MB):** complete FFmpeg build, NSIS + MSI.
 
-          Both bundle FFmpeg and the Vazirmatn font; nothing else to install, fully offline.
+          Windows editions bundle FFmpeg and the Vazirmatn font. Ubuntu packages use system FFmpeg/FFprobe with libass, libx264, and AAC support.
           Installers are not code-signed yet: if SmartScreen appears, choose More info → Run anyway. Verify downloads with SHA256SUMS.txt."
           gh release create "$tag" release/* --repo "${{ github.repository }}" --title "SubHardener $tag" --notes "$notes" --verify-tag || gh release upload "$tag" release/* --repo "${{ github.repository }}" --clobber

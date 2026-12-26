@@ -10,7 +10,7 @@
 
 **یک برنامهٔ کوچک ویندوزی با یک مأموریت:** ویدیو و زیرنویس فارسی را می‌گیرد، زیرنویس را تمیز و درست روی تصویر می‌چسباند و فایلی تحویل می‌دهد که تقریباً روی هر تلویزیونی پخش می‌شود. بدون حروف جدا، بدون نقطهٔ برعکس و بدون دردسر؛ فقط فیلم و زیرنویس درست.
 
-[![نسخه](https://img.shields.io/badge/version-1.1.0-f5a623?style=flat-square)](#دانلود)
+[![نسخه](https://img.shields.io/badge/version-1.3.0-f5a623?style=flat-square)](#دانلود)
 [![لایسنس](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![پلتفرم](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4?style=flat-square)](#نصب)
 [![حجم نسخهٔ سبک](https://img.shields.io/badge/lite-~25%20MB-2ea44f?style=flat-square)](#دانلود)

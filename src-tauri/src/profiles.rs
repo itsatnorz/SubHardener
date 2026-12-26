@@ -48,6 +48,26 @@ impl VideoEncoder {
     }
 }
 
+pub fn eco_thread_count(logical_cores: usize) -> usize {
+    (logical_cores / 2).max(1)
+}
+
+fn eco_x264_params(preset: VideoPreset) -> Option<&'static str> {
+    // Ultrafast/Superfast/Veryfast already use equal or lower lookahead/ref
+    // values in x264's preset table, so forcing these values could increase
+    // work or fight the chosen preset. Faster and slower presets can safely
+    // cap lookahead, references and B-frames at these Eco values.
+    match preset {
+        VideoPreset::Ultrafast | VideoPreset::Superfast | VideoPreset::Veryfast => None,
+        VideoPreset::Faster
+        | VideoPreset::Fast
+        | VideoPreset::Medium
+        | VideoPreset::Slow
+        | VideoPreset::Slower
+        | VideoPreset::Veryslow => Some("rc-lookahead=12:ref=2:bframes=2"),
+    }
+}
+
 /// Appends the video-encoder arguments for `plan.encoder`.
 ///
 /// Quality mapping is deliberately conservative so switching to a GPU encoder
@@ -69,6 +89,18 @@ pub fn append_video_encoder_args(args: &mut Vec<String>, plan: &ResolvedEncoding
                 "-crf".into(),
                 plan.crf.to_string(),
             ]);
+            if plan.eco_mode {
+                let logical_cores = std::thread::available_parallelism()
+                    .map(|n| n.get())
+                    .unwrap_or(1);
+                args.extend([
+                    "-threads".into(),
+                    eco_thread_count(logical_cores).to_string(),
+                ]);
+                if let Some(params) = eco_x264_params(plan.preset) {
+                    args.extend(["-x264-params".into(), params.into()]);
+                }
+            }
         }
         VideoEncoder::Nvenc => {
             let preset = match plan.preset {
@@ -90,6 +122,8 @@ pub fn append_video_encoder_args(args: &mut Vec<String>, plan: &ResolvedEncoding
                 "0".into(),
                 "-spatial-aq".into(),
                 "1".into(),
+                "-rc-lookahead".into(),
+                "0".into(),
             ]);
         }
         VideoEncoder::Qsv => {
@@ -160,6 +194,7 @@ pub struct ResolvedEncodingPlan {
     pub maxrate_kbps: Option<u32>,
     pub bufsize_kbps: Option<u32>,
     pub encoder_mode: EncoderMode,
+    pub eco_mode: bool,
     /// Concrete encoder; starts as software and is upgraded by the runtime
     /// hardware probe in `encoder.rs` when a GPU encoder actually works.
     pub encoder: VideoEncoder,
@@ -363,6 +398,7 @@ pub fn resolve_encoding_plan(
     let is_tv_profile = output_settings.profile == OutputProfile::TvCompatible;
     let is_hq_profile = output_settings.profile == OutputProfile::HighQuality;
 
+    let selected_count = selected_indices.len();
     for idx in selected_indices {
         let stream = &media.audio_streams[idx];
         let wants_downmix =
@@ -381,6 +417,20 @@ pub fn resolve_encoding_plan(
                 (true, false)
             }
             AudioMode::Aac => (false, wants_downmix),
+            AudioMode::Auto
+                if selected_count == 1
+                    && !audio_settings.stereo_downmix
+                    && audio_settings.aac_bitrate_kbps.is_none() =>
+            {
+                // Phase-1 copy rule for the common single-track case: only a
+                // known AAC track with at most two channels is copied. Other
+                // single tracks are normalized to AAC; explicit Copy/AAC modes
+                // and multi-track selections keep their existing behavior.
+                let copy = stream.codec.eq_ignore_ascii_case("aac")
+                    && stream.channels.is_some_and(|channels| channels <= 2)
+                    && !wants_downmix;
+                (copy, !copy && wants_downmix)
+            }
             AudioMode::Auto => match output_settings.container {
                 OutputContainer::Mkv => {
                     if is_tv_profile && wants_downmix {
@@ -432,6 +482,7 @@ pub fn resolve_encoding_plan(
         maxrate_kbps,
         bufsize_kbps,
         encoder_mode: output_settings.encoder_mode,
+        eco_mode: output_settings.eco_mode,
         encoder: VideoEncoder::Software,
         audio_plans,
     })
@@ -733,6 +784,7 @@ mod tests {
         append_video_encoder_args(&mut args, &plan);
         assert!(args.windows(2).any(|w| w == ["-c:v", "h264_nvenc"]));
         assert!(args.windows(2).any(|w| w == ["-cq", "20"]));
+        assert!(args.windows(2).any(|w| w == ["-rc-lookahead", "0"]));
         assert!(!args.iter().any(|a| a == "-crf"));
 
         plan.encoder = VideoEncoder::Qsv;
@@ -748,6 +800,104 @@ mod tests {
         assert!(args.windows(2).any(|w| w == ["-c:v", "h264_amf"]));
         assert!(args.windows(2).any(|w| w == ["-qp_i", "20"]));
         assert!(args.windows(2).any(|w| w == ["-qp_p", "22"]));
+    }
+
+    #[test]
+    fn eco_mode_defaults_off_for_old_output_settings_json() {
+        let settings: OutputSettings =
+            serde_json::from_str(r#"{"container":"mp4","profile":"standard"}"#).unwrap();
+        assert!(!settings.eco_mode);
+    }
+
+    #[test]
+    fn eco_off_software_args_are_exactly_the_previous_args() {
+        let media = sample_media(1920, 1080, 24.0, &[]);
+        let plan = resolve_encoding_plan(
+            &media,
+            &OutputSettings::default(),
+            &AudioSettings::default(),
+        )
+        .unwrap();
+        let mut args = Vec::new();
+        append_video_encoder_args(&mut args, &plan);
+        assert_eq!(
+            args,
+            vec![
+                "-c:v",
+                "libx264",
+                "-profile:v",
+                "high",
+                "-preset",
+                "veryfast",
+                "-crf",
+                "20",
+                "-pix_fmt",
+                "yuv420p",
+            ]
+        );
+    }
+
+    #[test]
+    fn eco_mode_caps_threads_and_only_caps_compatible_presets() {
+        assert_eq!(eco_thread_count(1), 1);
+        assert_eq!(eco_thread_count(2), 1);
+        assert_eq!(eco_thread_count(7), 3);
+        assert_eq!(eco_thread_count(16), 8);
+        assert_eq!(eco_x264_params(VideoPreset::Veryfast), None);
+        assert_eq!(
+            eco_x264_params(VideoPreset::Faster),
+            Some("rc-lookahead=12:ref=2:bframes=2")
+        );
+
+        let media = sample_media(1920, 1080, 24.0, &[]);
+        let out = OutputSettings {
+            profile: OutputProfile::Custom,
+            preset: VideoPreset::Faster,
+            eco_mode: true,
+            ..Default::default()
+        };
+        let plan = resolve_encoding_plan(&media, &out, &AudioSettings::default()).unwrap();
+        let mut args = Vec::new();
+        append_video_encoder_args(&mut args, &plan);
+        let threads_pos = args.iter().position(|a| a == "-threads").unwrap();
+        let threads: usize = args[threads_pos + 1].parse().unwrap();
+        let logical = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1);
+        assert_eq!(threads, eco_thread_count(logical));
+        assert!(
+            args.windows(2)
+                .any(|w| { w == ["-x264-params", "rc-lookahead=12:ref=2:bframes=2"] })
+        );
+    }
+
+    #[test]
+    fn single_track_auto_audio_copy_only_for_aac_up_to_stereo() {
+        let out = OutputSettings::default();
+
+        let aac_stereo = sample_media(1920, 1080, 24.0, &[("aac", 2)]);
+        let plan = resolve_encoding_plan(&aac_stereo, &out, &AudioSettings::default()).unwrap();
+        assert!(plan.audio_plans[0].copy);
+
+        let aac_surround = sample_media(1920, 1080, 24.0, &[("aac", 6)]);
+        let plan = resolve_encoding_plan(&aac_surround, &out, &AudioSettings::default()).unwrap();
+        assert!(!plan.audio_plans[0].copy);
+        assert!(!plan.audio_plans[0].downmix_stereo);
+
+        let ac3_stereo = sample_media(1920, 1080, 24.0, &[("ac3", 2)]);
+        let plan = resolve_encoding_plan(&ac3_stereo, &out, &AudioSettings::default()).unwrap();
+        assert!(!plan.audio_plans[0].copy);
+    }
+
+    #[test]
+    fn multi_track_auto_audio_keeps_existing_copy_behavior() {
+        let media = sample_media(1920, 1080, 24.0, &[("dts", 6), ("aac", 2)]);
+        let out = OutputSettings {
+            container: OutputContainer::Mkv,
+            ..Default::default()
+        };
+        let plan = resolve_encoding_plan(&media, &out, &AudioSettings::default()).unwrap();
+        assert!(plan.audio_plans.iter().all(|audio| audio.copy));
     }
 
     #[test]

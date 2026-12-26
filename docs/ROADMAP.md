@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current release: v1.0.0** — Windows CI green, lite installer 25.2 MB built and manually tested on Windows.
+**Current release: v1.1.0; v1.3.0 in preparation** — Windows CI green, lite installer 25.2 MB built and manually tested on Windows.
 
 
 ## Phase 1 — Critical safety fixes & modular backend

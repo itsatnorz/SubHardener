@@ -181,6 +181,9 @@ pub struct OutputSettings {
     pub preset: VideoPreset,
     #[serde(default)]
     pub encoder_mode: EncoderMode,
+    /// Opt-in lower-resource encoding. Missing in older requests means off.
+    #[serde(default)]
+    pub eco_mode: bool,
 }
 
 impl Default for OutputSettings {
@@ -191,6 +194,7 @@ impl Default for OutputSettings {
             crf: default_crf(),
             preset: VideoPreset::Veryfast,
             encoder_mode: EncoderMode::Auto,
+            eco_mode: false,
         }
     }
 }

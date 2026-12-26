@@ -14,7 +14,7 @@
   - `profiles.rs`: Four output profiles (`Standard` = CRF 20/veryfast, `TvCompatible` = CRF 21/faster, `HighQuality`, `Custom`), per-encoder argument construction (libx264/NVENC/QSV/AMF with conservative quality mapping), adaptive H.264 Annex A level calculation, MP4/MKV container-codec validation, multi-audio mapping/downmix, and output size estimation.
   - `errors.rs`: Structured FFmpeg error classification and private-path sanitization.
   - `media.rs`: FFprobe JSON analysis (including rotation, SAR/DAR, stream-level duration fallback) and bitmap subtitle detection (PGS/VobSub/IDX/SUB/SUP).
-  - `encoder.rs`: Runtime hardware-encoder selection (NVENC/QSV/AMF). Candidates listed by `ffmpeg -encoders` are verified with a real 2-frame probe encode at the source resolution/profile and cached; any failure falls back to libx264. TV Compatible / High Quality profiles and >4K sources stay on CPU. The Lite FFmpeg build has no GPU encoders, so Lite always uses libx264.
+  - `encoder.rs`: Runtime hardware-encoder selection (NVENC/QSV/AMF). Candidates listed by `ffmpeg -encoders` are verified with a real 2-frame probe encode at the source resolution/profile and cached; any failure falls back to libx264. TV Compatible and >4K sources stay on CPU; High Quality stays on CPU in Auto mode and may use a probed GPU only when Hardware is explicitly selected. Opt-in Eco mode caps software-encoder threads and lowers FFmpeg priority on Windows. The Lite FFmpeg build has no GPU encoders, so Lite always uses libx264.
   - `engine.rs`: Async FFmpeg execution, real-time progress (determinate & indeterminate, throttled, with the encoder actually in use), cancellation, and exit cleanup.
   - `commands.rs`: Tauri IPC command handlers.
 

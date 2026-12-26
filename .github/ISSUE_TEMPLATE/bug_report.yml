@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible SubHardener problem
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and the exact error message, without private file paths.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Start conversion
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SubHardener version and edition
+      placeholder: v1.3.0 Lite / Full
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2 x64
+    validations:
+      required: true

@@ -8,7 +8,7 @@
 
 **A tiny Windows app with one job:** take your video + subtitle, burn the subtitle into the picture, and hand you a file that plays on *any* TV — with Persian shaping, ZWNJ, and right-to-left order done right.
 
-[![Version](https://img.shields.io/badge/version-1.1.0-f5a623?style=flat-square)](#download)
+[![Version](https://img.shields.io/badge/version-1.3.0-f5a623?style=flat-square)](#download)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4?style=flat-square)](#install)
 [![Lite size](https://img.shields.io/badge/lite-~25%20MB-2ea44f?style=flat-square)](#download)
@@ -73,7 +73,7 @@ Both editions bundle FFmpeg and the Vazirmatn font — **nothing else to install
 2. Run it. If SmartScreen appears: **More info → Run anyway**.
 3. Open SubHardener, drop a video + subtitle, preview, convert. Done. 🍿
 
-Requires Windows 10/11 x64. WebView2 Runtime is normally already present.
+Windows editions require Windows 10/11 x64; WebView2 Runtime is normally already present. Ubuntu `.deb`/AppImage builds use system FFmpeg/FFprobe with libass, libx264, and AAC support.
 
 ## 🛠️ Build from source
 
