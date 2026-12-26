@@ -162,6 +162,7 @@ type OutputSettings = {
   crf: number;
   preset: VideoPreset;
   encoderMode: EncoderMode;
+  ecoMode: boolean;
 };
 
 type AudioSettings = {
@@ -201,7 +202,7 @@ const PROFILE_DESCRIPTIONS: Record<OutputProfile, string> = {
   standard: "تعادل بهینه بین کیفیت، حجم و سرعت (H.264 · CRF 20 · Veryfast · yuv420p).",
   tvCompatible:
     "پروفایل محافظه‌کارانه (H.264 Main + سطح تطبیقی بر اساس رزولوشن/نرخ فریم + صدای استریو AAC-LC) مناسب تلویزیون‌های قدیمی.",
-  highQuality: "کیفیت بالاتر و حفظ جزئیات بیشتر (H.264 · CRF 17 · Slow · انکود نرم‌افزاری · حفظ حداکثری کیفیت صدا).",
+  highQuality: "کیفیت بالاتر و حفظ جزئیات بیشتر (H.264 · CRF 17 · Slow · در حالت خودکار CPU و با انتخاب صریح GPU قابل استفاده است).",
   custom: "کنترل کامل CRF، Preset، کانتینر خروجی و نحوه پردازش ترک‌های صوتی."
 };
 
@@ -221,6 +222,7 @@ let busy = false;
 let conversionStartedAt: number | null = null;
 let conversionDurationSeconds = 0;
 let smoothedEtaSeconds: number | null = null;
+let etaSamples: Array<{ at: number; done: number }> = [];
 let queueJobs: QueueJob[] = [];
 let nextQueueJobId = 1;
 let queueRunning = false;
@@ -347,7 +349,11 @@ app.innerHTML = `
                   <option value="hardware">GPU — ترجیح کارت گرافیک (در صورت نبودن، CPU)</option>
                   <option value="software">CPU — فقط libx264 (سازگارترین حالت)</option>
                 </select>
-                <div class="profile-desc">در پروفایل‌های TV Compatible و High Quality برای حفظ سازگاری و کیفیت، همیشه از CPU استفاده می‌شود. نسخه Lite فقط انکودر نرم‌افزاری دارد.</div>
+                <div class="profile-desc">TV Compatible همیشه CPU است. High Quality در حالت خودکار CPU می‌ماند و فقط با انتخاب صریح GPU، پس از تست واقعی انکودر، از کارت گرافیک استفاده می‌کند. نسخه Lite فقط انکودر نرم‌افزاری دارد.</div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="eco-mode" />
+                  <span><strong>حالت Eco — سبک‌تر برای CPU و RAM</strong><br />در انکود CPU تعداد Thread محدود می‌شود و روی Windows اولویت FFmpeg پایین‌تر می‌آید؛ ممکن است تبدیل طولانی‌تر شود.</span>
+                </label>
               </div>
 
               <div class="custom-output-grid hidden" id="custom-output-grid">
@@ -502,9 +508,18 @@ function estimateRemainingSeconds(progress: Progress): number | null {
   const duration = conversionDurationSeconds;
   const done = progress.outTimeSeconds;
   if (!(duration > 0) || !(done > 0) || done >= duration) return null;
-  const elapsed = (performance.now() - conversionStartedAt) / 1000;
+  const now = performance.now();
+  const elapsed = (now - conversionStartedAt) / 1000;
   if (elapsed < 4 || done < 2) return null;
-  const rate = done / elapsed; // media-seconds processed per wall-second
+  etaSamples.push({ at: now, done });
+  etaSamples = etaSamples.filter((sample) => now - sample.at <= 20_000);
+  const first = etaSamples[0];
+  const windowSeconds = first ? (now - first.at) / 1000 : 0;
+  const windowDone = first ? done - first.done : 0;
+  // Prefer the recent rate so probe/preparation time and speed changes do
+  // not distort the ETA for the whole conversion.
+  const rate =
+    windowSeconds >= 3 && windowDone > 0 ? windowDone / windowSeconds : done / elapsed;
   if (!(rate > 0) || !Number.isFinite(rate)) return null;
   const raw = (duration - done) / rate;
   smoothedEtaSeconds =
@@ -560,7 +575,8 @@ function getCurrentOutputSettings() {
     profile: selectedProfile,
     crf: Number(($("#crf-slider") as HTMLInputElement).value),
     preset: ($("#preset-select") as HTMLSelectElement).value as VideoPreset,
-    encoderMode: ($("#encoder-mode") as HTMLSelectElement).value as EncoderMode
+    encoderMode: ($("#encoder-mode") as HTMLSelectElement).value as EncoderMode,
+    ecoMode: ($("#eco-mode") as HTMLInputElement).checked
   };
 }
 
@@ -937,6 +953,7 @@ async function beginConversion() {
   conversionStartedAt = performance.now();
   conversionDurationSeconds = media.durationKnown ? media.durationSeconds : 0;
   smoothedEtaSeconds = null;
+  etaSamples = [];
   refreshReadyState();
   $("#progress-wrap").classList.remove("hidden");
   $("#cancel-button").classList.remove("hidden");
@@ -967,6 +984,7 @@ async function beginConversion() {
     busy = false;
     conversionStartedAt = null;
     smoothedEtaSeconds = null;
+  etaSamples = [];
     $("#cancel-button").classList.add("hidden");
     $("#convert-button").classList.remove("busy-button");
     renderQueue();
@@ -1216,6 +1234,7 @@ async function runQueueJob(job: QueueJob) {
   conversionStartedAt = performance.now();
   conversionDurationSeconds = 0;
   smoothedEtaSeconds = null;
+  etaSamples = [];
   queueCancelCurrentRequested = false;
   renderQueue();
 

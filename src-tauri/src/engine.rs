@@ -423,15 +423,8 @@ where
         is_ass_or_ssa,
     )?;
 
-    // Ensure even dimensions for libx264 + yuv420p so odd-dimension vertical/mobile
-    // recordings never fail with "width/height not divisible by 2".
-    let has_odd_dims =
-        media.width.is_some_and(|w| w % 2 != 0) || media.height.is_some_and(|h| h % 2 != 0);
-    let subtitle_filter = if has_odd_dims {
-        format!("scale=trunc(iw/2)*2:trunc(ih/2)*2,{raw_subtitle_filter}")
-    } else {
-        raw_subtitle_filter
-    };
+    let subtitle_filter =
+        with_even_dimensions_filter(&raw_subtitle_filter, media.width, media.height);
 
     let out_for_reserve = output.clone();
     let atomic_output =
@@ -458,7 +451,7 @@ where
         media.video_global_index,
     );
 
-    let mut child = Command::from(tool_command_path(&ffmpeg_bin))
+    let mut child = ffmpeg_command(&ffmpeg_bin, plan.eco_mode)
         .args(&args)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
@@ -619,6 +612,37 @@ where
         state: "completed".to_string(),
     });
     Ok(())
+}
+
+/// Adds the even-dimension scale filter only when a known dimension is odd.
+/// Unknown dimensions keep the previous safe behavior: no scale filter is
+/// guessed from missing probe data.
+pub fn with_even_dimensions_filter(
+    subtitle_filter: &str,
+    width: Option<u32>,
+    height: Option<u32>,
+) -> String {
+    let has_odd_dims = width.is_some_and(|w| w % 2 != 0) || height.is_some_and(|h| h % 2 != 0);
+    if has_odd_dims {
+        format!("scale=trunc(iw/2)*2:trunc(ih/2)*2,{subtitle_filter}")
+    } else {
+        subtitle_filter.to_string()
+    }
+}
+
+fn ffmpeg_command(ffmpeg_bin: &Path, eco_mode: bool) -> Command {
+    #[allow(unused_mut)]
+    let mut command = tool_command_path(ffmpeg_bin);
+    #[cfg(windows)]
+    if eco_mode {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
+        command.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
+    }
+    #[cfg(not(windows))]
+    let _ = eco_mode;
+    Command::from(command)
 }
 
 pub fn build_ffmpeg_args(
@@ -822,6 +846,28 @@ mod tests {
         let input_pos = args.iter().position(|a| a == "-i").unwrap();
         assert!(init_pos < input_pos, "QSV device must init before input");
         assert!(args.windows(2).any(|w| w == ["-c:v", "h264_qsv"]));
+    }
+
+    #[test]
+    fn even_dimension_scale_only_for_known_odd_dimensions() {
+        let filter = "subtitles=filename='sub.srt'";
+        assert_eq!(
+            with_even_dimensions_filter(filter, Some(1920), Some(1080)),
+            filter
+        );
+        assert_eq!(
+            with_even_dimensions_filter(filter, Some(1919), Some(1080)),
+            format!("scale=trunc(iw/2)*2:trunc(ih/2)*2,{filter}")
+        );
+        assert_eq!(
+            with_even_dimensions_filter(filter, Some(1920), Some(1079)),
+            format!("scale=trunc(iw/2)*2:trunc(ih/2)*2,{filter}")
+        );
+        assert_eq!(with_even_dimensions_filter(filter, None, None), filter);
+        assert_eq!(
+            with_even_dimensions_filter(filter, None, Some(1080)),
+            filter
+        );
     }
 
     #[tokio::test]

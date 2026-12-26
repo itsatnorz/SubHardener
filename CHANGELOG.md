@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.3.0 — Unreleased
+
+### Added
+- Opt-in Eco mode for software encoding: caps libx264 threads to at most half the logical cores, caps x264 lookahead/references/B-frames only on compatible presets, and lowers FFmpeg process priority on Windows.
+- High Quality can now use a probed GPU encoder only when Hardware mode is explicitly selected; Auto remains on CPU and TV Compatible remains CPU-only.
+
+### Changed
+- NVENC now disables rate-control lookahead while keeping the profile quality target.
+- Single-track Auto audio copies only known AAC tracks with at most two channels; explicit Copy/AAC choices and multi-track selections keep their previous behavior.
+- Remaining-time estimation now prefers the recent processing rate instead of averaging probe/preparation time into the whole conversion.
+
+### Notes
+- No CPU/RAM reduction percentage is claimed without a real benchmark on the target machine.
+
 ## v1.1.0 — 2026-12-26
 
 ### Added

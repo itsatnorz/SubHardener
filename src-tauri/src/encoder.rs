@@ -64,19 +64,20 @@ pub fn parse_hardware_encoders(encoders_output: &str) -> Vec<VideoEncoder> {
 
 /// Whether hardware encoding is allowed for this plan/media at all.
 ///
-/// TV Compatible and High Quality stay on libx264 on purpose: the former has
-/// strict Main-profile/VBV ceilings for legacy TVs that GPU rate control does
-/// not guarantee, and the latter is an explicit quality-over-speed choice.
+/// TV Compatible stays on libx264 because it has strict Main-profile/VBV
+/// ceilings for legacy TVs that GPU rate control does not guarantee. High
+/// Quality also stays on libx264 in Auto mode; only an explicit Hardware
+/// choice may use a probed GPU encoder for that profile.
 /// Above 4K or 120 fps, GPU encoder support varies too much by generation to
 /// trust without a software retry path.
 pub fn hardware_encoding_allowed(plan: &ResolvedEncodingPlan, media: &MediaInfo) -> bool {
     if plan.encoder_mode == EncoderMode::Software {
         return false;
     }
-    if matches!(
-        plan.profile,
-        OutputProfile::TvCompatible | OutputProfile::HighQuality
-    ) {
+    if plan.profile == OutputProfile::TvCompatible {
+        return false;
+    }
+    if plan.profile == OutputProfile::HighQuality && plan.encoder_mode != EncoderMode::Hardware {
         return false;
     }
     let width = media.width.unwrap_or(1920);
@@ -291,6 +292,10 @@ Encoders:
         ));
         assert!(!hardware_encoding_allowed(
             &plan_for(OutputProfile::HighQuality, EncoderMode::Auto),
+            &media
+        ));
+        assert!(hardware_encoding_allowed(
+            &plan_for(OutputProfile::HighQuality, EncoderMode::Hardware),
             &media
         ));
         let media_8k = sample_media(7680, 4320);
