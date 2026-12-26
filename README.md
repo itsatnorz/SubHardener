@@ -105,6 +105,8 @@ CI runs on Windows and Ubuntu. Pushing a `v*` tag builds Windows Lite, Windows F
 - [Persian fonts](docs/PERSIAN_FONTS.md)
 - [Changelog](CHANGELOG.md)
 
+> Some v1.3.0 polish — Eco Mode, Duck Mode, ETA and docs — was pair-built with Ordaki, Ata's Muse assistant on the Mars relay. Ata reviewed and shipped it. 🦆🪐
+
 ## License
 
 GPL-3.0-or-later. FFmpeg and Vazirmatn keep their own licenses; see [docs/LICENSING.md](docs/LICENSING.md).
