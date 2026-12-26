@@ -4,100 +4,110 @@
 
 # SubHardener 🦆🎬
 
-### Persian subtitles, burned in properly. No broken letters. No reversed punctuation. No drama.
+### Persian subtitles, burned in properly.
 
-**A tiny Windows app with one job:** take your video + subtitle, burn the subtitle into the picture, and hand you a file that plays on *any* TV — with Persian shaping, ZWNJ, and right-to-left order done right.
+No disconnected letters. No punctuation at the wrong end. No upload to a stranger's server.
 
-[![Version](https://img.shields.io/badge/version-1.3.0-f5a623?style=flat-square)](#download)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4?style=flat-square)](#install)
-[![Lite size](https://img.shields.io/badge/lite-~25%20MB-2ea44f?style=flat-square)](#download)
-[![Offline](https://img.shields.io/badge/100%25-offline-6f42c1?style=flat-square)](#features)
+[![Version](https://img.shields.io/badge/version-1.3.0-f5a623?style=flat-square)](https://github.com/itsatnorz/SubHardener/releases/tag/v1.3.0)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Windows%20%7C%20Ubuntu-2ea44f?style=flat-square)](#download)
+[![Offline](https://img.shields.io/badge/local--first%20%7C%20offline-6f42c1?style=flat-square)](#privacy-and-safety)
 
-**[فارسی 🇮🇷](README.fa.md)** · [Download](#download) · [Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [Build from source](#build-from-source)
+[فارسی](README.fa.md) · [Download](#download) · [Features](#features) · [CPU/GPU and Eco](#cpugpu-eco-and-duck-mode) · [Build](#build-from-source)
 
 </div>
 
----
+SubHardener takes a video and a Persian subtitle, renders the subtitle into the picture with FFmpeg/libass, and produces an H.264 file that is much easier to play on TVs, phones, and media players that handle Persian badly.
 
-## 🦆 Why does this exist?
+It is built with **Rust + Tauri 2 + TypeScript**. The interface is Persian and RTL; this README is the English map.
 
-Because every Persian subtitle tool either mangles the letters, flips the punctuation to the wrong end of the sentence, needs Python + FFmpeg + a prayer, or uploads your video to some stranger's server.
+## Download
 
-SubHardener is the duck who said *quack that* and built it properly: **Rust + Tauri 2 + TypeScript + FFmpeg/libass**, fully offline, FFmpeg and the Vazirmatn font bundled inside. Install it, drop your files, done.
+Get v1.3.0 from [GitHub Releases](https://github.com/itsatnorz/SubHardener/releases/tag/v1.3.0).
 
-## ⬇️ Download
+| Package | Size | FFmpeg | Best for |
+|---|---:|---|---|
+| Windows Lite `.exe` | 25.2 MB | Bundled minimal build | Most Windows users |
+| Windows Full `.exe` | 124.5 MB | Bundled complete build | Unusual codecs/files |
+| Windows Full `.msi` | 176.1 MB | Bundled complete build | Managed Windows installs |
+| Ubuntu `.deb` | 3.9 MB | System FFmpeg required | Ubuntu/Debian-style installs |
+| Ubuntu AppImage | 78.5 MB | System FFmpeg required | Portable Linux use |
 
-Grab the latest installer from **[Releases](../../releases)**:
+Windows packages bundle FFmpeg and Vazirmatn. Ubuntu packages use the system `ffmpeg` and `ffprobe`; they must provide the `subtitles` filter, `libx264`, and AAC encoding.
 
-| Edition | Size | What's inside | Who it's for |
-|---|---|---|---|
-| 🪶 **Lite** (recommended) | ~25 MB | Minimal FFmpeg: libass/HarfBuzz/FriBidi, libx264, AAC/MP3, AV1 decode | Almost everyone |
-| 🐘 **Full** | 125 MB (MSI 176 MB) | Complete FFmpeg, every codec/filter, NSIS + MSI installers | Codec hoarders |
+> Windows installers are not code-signed yet. SmartScreen may show **More info → Run anyway**. Verify downloads with `SHA256SUMS.txt` from the release.
 
-**Difference?** Lite has everything the app itself needs: Persian hardsubbing, H.264, AAC/MP3 audio and reading most videos. It lacks extra codecs like Opus/VP9 and specialist FFmpeg filters the app never uses. Full is the same app with complete FFmpeg for rare, odd files. If unsure, take Lite.
+## Features
 
-Both editions bundle FFmpeg and the Vazirmatn font — **nothing else to install**, no Python, no PATH setup, works fully offline. ✈️
+- Correct Persian shaping, ZWNJ, mixed Persian/English text, numbers, dates, and punctuation order.
+- External SRT, ASS, SSA, VTT, and SUB subtitles, plus embedded text subtitle tracks.
+- Legacy subtitle rescue for UTF-8, UTF-8 BOM, UTF-16 LE/BE, and Windows-1256 without modifying the original subtitle.
+- ASS/SSA style preservation when you want the original styling left alone.
+- Fullscreen preview on the real video with live font size, margin, outline, text color, and background controls.
+- MP4 and MKV output, Standard / TV Compatible / High Quality / Custom profiles, CRF and preset controls.
+- Multi-audio inspection and selection, stereo downmix, AAC conversion, and careful audio-copy rules.
+- Multi-file queue with per-job settings, progress, retry, cancel-current, and stop-queue.
+- Bundled Vazirmatn font for the UI and subtitle rendering.
+- Dark and light themes in a one-screen Persian RTL interface.
 
-> ⚠️ **SmartScreen note:** the installer is not code-signed yet, so Windows may show *"Windows protected your PC"*. Click **More info → Run anyway**. Every release ships `SHA256SUMS.txt` so you can verify your download. Honest duck, honest warning. 🦆
+## CPU/GPU, Eco, and Duck Mode
 
-## ✨ Features
+- **Auto** uses a probed GPU encoder where the profile allows it, otherwise libx264.
+- **GPU** explicitly prefers NVENC, Quick Sync, or AMF after a real probe encode; failure falls back to libx264.
+- **CPU** forces libx264.
+- **TV Compatible** always stays on CPU.
+- **High Quality** stays on CPU in Auto mode and may use GPU only when Hardware mode is explicitly selected.
+- **Eco Mode** is opt-in. It caps libx264 threads, limits x264 lookahead/references/B-frames on compatible presets, and lowers FFmpeg priority on Windows. It may take longer; no percentage saving is claimed without a benchmark.
+- **Duck Mode 🦆** is a zero-asset CSS accent theme with Persian status microcopy and a post-conversion audit line. Toggle it with the duck button or `Ctrl+Shift+D`.
+- Remaining time is estimated from the recent processing rate, so preparation/probe time does not distort the whole ETA.
 
-- 🇮🇷 **Persian-first, actually** — correct letter joining, نیم‌فاصله (ZWNJ), mixed Persian/English lines and punctuation order, including styled ASS files.
-- 🕰️ **Legacy encoding rescue** — auto-detects Windows-1256 (CP1256) and UTF-16 subtitles and converts them on the fly. Your ancient subtitle file is welcome here.
-- ⛶ **Fullscreen preview** — play the *actual* video full-screen with the subtitle overlaid; adjust size, bottom margin, outline, text color and background box live. What you see is what gets burned in.
-- 🎨 **Style controls** — font, size, outline, margin, text/background colors… or preserve the original ASS styles untouched.
-- 📂 **Embedded or external** subtitles — SRT / ASS / SSA / VTT / SUB files, or a track already inside the video.
-- 🔊 **Multi-audio aware** — inspect and keep/select audio tracks; TV-compatible H.264 (`yuv420p`) + AAC MP4 profile with `+faststart`, or MKV.
-- 🔤 **Bundled Vazirmatn font** (OFL-1.1) for both the UI and the burned subtitles — no font hunting.
-- 🌗 **Dark & light mode**, one-screen RTL Persian interface, duck included. 🦆
-- 🛡️ **Safe by default** — never overwrites your source or an existing output, cancel anytime, everything stays on your machine. No uploads, no accounts, no tracking.
+The Lite Windows FFmpeg build has no GPU encoders, so Lite always uses libx264. Use Full on Windows, or a suitable system FFmpeg on Ubuntu, for hardware encoding.
 
-## 📸 Screenshots
+## Screenshots
 
-| 🌙 Dark mode | ☀️ Light mode |
+| Dark | Light |
 |---|---|
 | ![SubHardener dark mode](docs/screenshot-dark.png) | ![SubHardener light mode](docs/screenshot-light.png) |
 
-<div align="center">
-
-**⛶ Fullscreen preview — tune it live, burn it once**
-
 ![Fullscreen subtitle preview](docs/screenshot-preview.png)
 
-</div>
+Screenshots show the main interface and preview. Eco Mode and Duck Mode are small v1.3.0 additions and may not appear in older captures.
 
-## 🚀 Install
+## Privacy and safety
 
-1. Download `SubHardener_*_x64-setup-lite.exe` (or the full edition) from [Releases](../../releases).
-2. Run it. If SmartScreen appears: **More info → Run anyway**.
-3. Open SubHardener, drop a video + subtitle, preview, convert. Done. 🍿
+- Local-first and offline: no uploads, accounts, telemetry, or tracking.
+- Source files are not modified.
+- Existing outputs are not overwritten; conversion writes through a temporary file and commits atomically.
+- Cancellation cleans only SubHardener's own temporary files.
+- FFmpeg is invoked with argument arrays, not shell interpolation.
+- Untrusted media is still decoded by FFmpeg; SubHardener does not sandbox FFmpeg itself.
 
-Windows editions require Windows 10/11 x64; WebView2 Runtime is normally already present. Ubuntu `.deb`/AppImage builds use system FFmpeg/FFprobe with libass, libx264, and AAC support.
+## Build from source
 
-## 🛠️ Build from source
+Requirements: Rust stable, Node.js 22, and FFmpeg/FFprobe with libass `subtitles`, libx264, and AAC.
 
-Prerequisites: Rust stable (1.94+), Node.js LTS, MSVC C++ Build Tools + Windows SDK, and an FFmpeg build with the libass `subtitles` filter on PATH (or stage binaries into `src-tauri/resources/ffmpeg/` like the workflows do).
-
-```powershell
-npm install
-
-# develop
+```bash
+npm ci
+npm run build
 npm run tauri dev
-
-# NSIS + MSI installers in src-tauri/target/release/bundle/
-npm run tauri build
 ```
 
-CI (`.github/workflows/`) runs the Rust test suite on Windows + Ubuntu and builds both installer editions; pushing a `v*` tag builds Lite + Full and publishes a GitHub Release with checksums.
+Windows packaging also needs MSVC C++ Build Tools and the Windows SDK. Ubuntu packaging needs Tauri's Linux system libraries, including WebKitGTK 4.1.
 
-## 📜 Licensing
+CI runs on Windows and Ubuntu. Pushing a `v*` tag builds Windows Lite, Windows Full, Ubuntu `.deb`/AppImage, and `SHA256SUMS.txt`.
 
-SubHardener is **GPL-3.0-or-later** (see [`LICENSE`](LICENSE)). The installers bundle FFmpeg (GPL build with libx264; license text ships in `resources/ffmpeg/`) and the Vazirmatn font under the SIL Open Font License 1.1 (`resources/fonts/OFL.txt`). Details in [`docs/LICENSING.md`](docs/LICENSING.md).
+## Documentation
 
-## 🤝 Contributing
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Test report](docs/TEST_REPORT.md)
+- [Licensing](docs/LICENSING.md)
+- [Persian fonts](docs/PERSIAN_FONTS.md)
+- [Changelog](CHANGELOG.md)
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Bug reports with a short sample video/subtitle pair are gold. 🏆
+## License
+
+GPL-3.0-or-later. FFmpeg and Vazirmatn keep their own licenses; see [docs/LICENSING.md](docs/LICENSING.md).
 
 <div align="center">
 
