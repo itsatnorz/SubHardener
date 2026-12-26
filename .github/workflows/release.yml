@@ -226,8 +226,9 @@ jobs:
           tag="${{ github.ref_name }}"
           notes="SubHardener $tag — burn Persian subtitles into video, properly. 🦆
 
-          **Lite (~25 MB, recommended):** minimal bundled FFmpeg, NSIS installer.
-          **Full (~300 MB):** complete FFmpeg build, NSIS + MSI.
+          **Windows Lite (recommended):** minimal bundled FFmpeg, NSIS installer.
+          **Windows Full:** complete FFmpeg build, NSIS + MSI.
+          **Ubuntu:** `.deb` and AppImage packages.
 
           Windows editions bundle FFmpeg and the Vazirmatn font. Ubuntu packages use system FFmpeg/FFprobe with libass, libx264, and AAC support.
           Installers are not code-signed yet: if SmartScreen appears, choose More info → Run anyway. Verify downloads with SHA256SUMS.txt."
