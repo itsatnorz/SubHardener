@@ -1,90 +1,96 @@
+<div dir="rtl">
+
 <div align="center">
 
-![SubHardener — the duck who burns Persian subtitles properly](docs/banner.gif)
+![SubHardener — اردکی که زیرنویس فارسی را درست می‌چسباند](docs/banner.gif)
 
 # SubHardener 🦆🎬
 
-### Persian subtitles, burned in properly.
+### زیرنویس فارسی، درست و تمیز روی فیلم.
 
-No disconnected letters. No punctuation at the wrong end. No upload to a stranger's server.
+[![نسخه](https://img.shields.io/badge/version-1.3.0-f5a623?style=flat-square)](https://github.com/itsatnorz/SubHardener/releases/tag/v1.3.0)
+[![Release](https://img.shields.io/github/v/release/itsatnorz/SubHardener?style=flat-square)](https://github.com/itsatnorz/SubHardener/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/itsatnorz/SubHardener/total?style=flat-square)](https://github.com/itsatnorz/SubHardener/releases)
+[![لایسنس](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![پلتفرم](https://img.shields.io/badge/Windows%20%7C%20Ubuntu-2ea44f?style=flat-square)](#دانلود)
+[![آفلاین](https://img.shields.io/badge/local--first%20%7C%20offline-6f42c1?style=flat-square)](#حریم-خصوصی-و-امنیت)
 
-[![Version](https://img.shields.io/badge/version-1.3.0-f5a623?style=flat-square)](https://github.com/itsatnorz/SubHardener/releases/tag/v1.3.0)
-[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
-[![Platforms](https://img.shields.io/badge/Windows%20%7C%20Ubuntu-2ea44f?style=flat-square)](#download)
-[![Offline](https://img.shields.io/badge/local--first%20%7C%20offline-6f42c1?style=flat-square)](#privacy-and-safety)
+🇮🇷 فارسی | [🇬🇧 English](README.en.md)
 
-[فارسی](README.fa.md) · [Download](#download) · [Features](#features) · [CPU/GPU and Eco](#cpugpu-eco-and-duck-mode) · [Build](#build-from-source)
+⬇️ [دانلود مستقیم نسخه‌ی Lite ویندوز (v1.3.0)](https://github.com/itsatnorz/SubHardener/releases/download/v1.3.0/SubHardener_1.3.0_x64-setup-lite.exe) · [همه‌ی فایل‌های ریلیز](https://github.com/itsatnorz/SubHardener/releases/tag/v1.3.0)
 
 </div>
 
-SubHardener takes a video and a Persian subtitle, renders the subtitle into the picture with FFmpeg/libass, and produces an H.264 file that is much easier to play on TVs, phones, and media players that handle Persian badly.
+فیلم رو بردم روی تلویزیون و زیرنویس فارسی شد حروفِ جدا جدا، نقطه‌ها هم رفتن اون سر جمله. SubHardener رو برای همین ساختم: فیلم و زیرنویس فارسی رو می‌دی، زیرنویس رو تمیز و درست روی خود فیلم می‌چسبونه و یه فایل H.264 تحویل می‌ده که روی تلویزیون، گوشی و پخش‌کننده‌هایی که با فارسی بدقلقن راحت پخش می‌شه.
 
-It is built with **Rust + Tauri 2 + TypeScript**. The interface is Persian and RTL; this README is the English map.
+همه‌چیز روی سیستم خودت انجام می‌شه و فیلمی جایی آپلود نمی‌شه. با Rust و Tauri 2 ساخته شده و رابطش فارسی و راست‌چینه.
 
-## Download
+## 📥 دانلود
 
-Get v1.3.0 from [GitHub Releases](https://github.com/itsatnorz/SubHardener/releases/tag/v1.3.0).
+نسخه‌ی ۱.۳.۰ را از [GitHub Releases](https://github.com/itsatnorz/SubHardener/releases/tag/v1.3.0) بگیرید.
 
-| Package | Size | FFmpeg | Best for |
+| بسته | حجم | FFmpeg | مناسب برای |
 |---|---:|---|---|
-| Windows Lite `.exe` | 25.2 MB | Bundled minimal build | Most Windows users |
-| Windows Full `.exe` | 124.5 MB | Bundled complete build | Unusual codecs/files |
-| Windows Full `.msi` | 176.1 MB | Bundled complete build | Managed Windows installs |
-| Ubuntu `.deb` | 3.9 MB | System FFmpeg required | Ubuntu/Debian-style installs |
-| Ubuntu AppImage | 78.5 MB | System FFmpeg required | Portable Linux use |
+| Windows Lite `.exe` | ۲۵٫۲ MB | داخلی و مینیمال | بیشتر کاربران ویندوز |
+| Windows Full `.exe` | ۱۲۴٫۵ MB | داخلی و کامل | فایل‌ها و کدک‌های عجیب |
+| Windows Full `.msi` | ۱۷۶٫۱ MB | داخلی و کامل | نصب سازمانی ویندوز |
+| Ubuntu `.deb` | ۳٫۹ MB | FFmpeg سیستمی لازم است | نصب روی Ubuntu |
+| Ubuntu AppImage | ۷۸٫۵ MB | FFmpeg سیستمی لازم است | اجرای قابل‌حمل لینوکس |
 
-Windows packages bundle FFmpeg and Vazirmatn. Ubuntu packages use the system `ffmpeg` and `ffprobe`; they must provide the `subtitles` filter, `libx264`, and AAC encoding.
+نسخه‌های ویندوز، FFmpeg و فونت وزیرمتن را همراه دارند. نسخه‌های Ubuntu از `ffmpeg` و `ffprobe` سیستم استفاده می‌کنند و باید فیلتر `subtitles`، انکودر `libx264` و AAC را داشته باشند.
 
-> Windows installers are not code-signed yet. SmartScreen may show **More info → Run anyway**. Verify downloads with `SHA256SUMS.txt` from the release.
+> نصاب‌های ویندوز هنوز امضای دیجیتال ندارند. اگر SmartScreen هشدار داد: **More info → Run anyway**. دانلود را با `SHA256SUMS.txt` کنار Release بررسی کنید.
 
-## Features
+## ✨ قابلیت‌ها
 
-- Correct Persian shaping, ZWNJ, mixed Persian/English text, numbers, dates, and punctuation order.
-- External SRT, ASS, SSA, VTT, and SUB subtitles, plus embedded text subtitle tracks.
-- Legacy subtitle rescue for UTF-8, UTF-8 BOM, UTF-16 LE/BE, and Windows-1256 without modifying the original subtitle.
-- ASS/SSA style preservation when you want the original styling left alone.
-- Fullscreen preview on the real video with live font size, margin, outline, text color, and background controls.
-- MP4 and MKV output, Standard / TV Compatible / High Quality / Custom profiles, CRF and preset controls.
-- Multi-audio inspection and selection, stereo downmix, AAC conversion, and careful audio-copy rules.
-- Multi-file queue with per-job settings, progress, retry, cancel-current, and stop-queue.
-- Bundled Vazirmatn font for the UI and subtitle rendering.
-- Dark and light themes in a one-screen Persian RTL interface.
+- حروف فارسی چسبان، نیم‌فاصله، متن ترکیبی فارسی و انگلیسی، عدد، تاریخ و ترتیب درست نقطه‌گذاری.
+- پشتیبانی از زیرنویس‌های SRT، ASS، SSA، VTT و SUB و ترک زیرنویس متنی داخل ویدیو.
+- خواندن درست زیرنویس‌های قدیمی (UTF-8، UTF-8 BOM، UTF-16 LE/BE و Windows-1256) بدون دست زدن به فایل اصلی.
+- حفظ استایل اصلی ASS/SSA وقتی نمی‌خواهید ظاهر زیرنویس عوض شود.
+- پیش‌نمایش تمام‌صفحه روی خود فیلم با تنظیم زنده‌ی اندازه، فاصله از پایین، حاشیه و رنگ‌ها.
+- خروجی MP4 و MKV با پروفایل‌های Standard، TV Compatible، High Quality و Custom.
+- انتخاب ترک‌های صوتی، تبدیل به استریو، تبدیل به AAC و انتخاب دقیق برای کپی کردن صدای اصلی.
+- صف چندفایلی با تنظیمات جدا برای هر کار، نمایش پیشرفت، تلاش دوباره و لغو.
+- فونت وزیرمتن داخلی برای رابط و زیرنویس.
+- حالت تیره و روشن در یک رابط فارسی یک‌صفحه‌ای.
 
-## CPU/GPU, Eco, and Duck Mode
+## ⚡ CPU/GPU و Eco و Duck Mode
 
-- **Auto** uses a probed GPU encoder where the profile allows it, otherwise libx264.
-- **GPU** explicitly prefers NVENC, Quick Sync, or AMF after a real probe encode; failure falls back to libx264.
-- **CPU** forces libx264.
-- **TV Compatible** always stays on CPU.
-- **High Quality** stays on CPU in Auto mode and may use GPU only when Hardware mode is explicitly selected.
-- **Eco Mode** is opt-in. It caps libx264 threads, limits x264 lookahead/references/B-frames on compatible presets, and lowers FFmpeg priority on Windows. It may take longer; no percentage saving is claimed without a benchmark.
-- **Duck Mode 🦆** is a zero-asset CSS accent theme with Persian status microcopy and a post-conversion audit line. Toggle it with the duck button or `Ctrl+Shift+D`.
-- Remaining time is estimated from the recent processing rate, so preparation/probe time does not distort the whole ETA.
+- **خودکار:** هرجا پروفایل اجازه بدهد، انکودر GPU آزمایش‌شده را انتخاب می‌کند؛ وگرنه با `libx264` ادامه می‌دهد.
+- **GPU:** بعد از یک آزمایش واقعی، بین NVENC، Quick Sync و AMF انتخاب می‌کند و اگر جواب نداد به CPU برمی‌گردد.
+- **CPU:** همیشه `libx264`.
+- **TV Compatible:** همیشه روی CPU می‌ماند.
+- **High Quality:** در حالت خودکار روی CPU است و فقط وقتی خودتان GPU را انتخاب کنید از کارت گرافیک استفاده می‌کند.
+- **Eco Mode:** اختیاری است. تعداد هسته‌های پردازشی `libx264` را محدود می‌کند، روی تنظیمات سازگار lookahead و reference و B-frame را پایین می‌آورد و در ویندوز اولویت FFmpeg را کم می‌کند. ممکن است تبدیل طولانی‌تر شود و تا وقتی بنچمارک واقعی نباشد، عدد صرفه‌جویی مصرف اعلام نمی‌کنیم.
+- **Duck Mode 🦆:** یک تم رنگی سبک فقط با CSS است و فایل یا کتابخانه‌ی اضافه‌ای ندارد. با دکمه‌ی اردک یا `Ctrl+Shift+D` روشن می‌شود و بعد از تبدیل یک پیام کوتاه وضعیت نشان می‌دهد.
+- زمان باقی‌مانده از روی سرعت اخیر تبدیل حساب می‌شود تا زمان آماده‌سازی، تخمین کل کار را به هم نریزد.
 
-The Lite Windows FFmpeg build has no GPU encoders, so Lite always uses libx264. Use Full on Windows, or a suitable system FFmpeg on Ubuntu, for hardware encoding.
+نسخه‌ی Lite ویندوز انکودر GPU ندارد و همیشه با CPU تبدیل می‌کند. برای استفاده از GPU در ویندوز نسخه‌ی Full را بگیرید؛ در Ubuntu هم FFmpeg سیستم باید انکودر سخت‌افزاری داشته باشد.
 
-## Screenshots
+## 📸 تصاویر برنامه
 
-| Dark | Light |
+| حالت تیره | حالت روشن |
 |---|---|
-| ![SubHardener dark mode](docs/screenshot-dark.png) | ![SubHardener light mode](docs/screenshot-light.png) |
+| ![SubHardener در حالت تیره](docs/screenshot-dark.png) | ![SubHardener در حالت روشن](docs/screenshot-light.png) |
 
-![Fullscreen subtitle preview](docs/screenshot-preview.png)
+![پیش‌نمایش تمام‌صفحه زیرنویس](docs/screenshot-preview.png)
 
-Screenshots show the main interface and preview. Eco Mode and Duck Mode are small v1.3.0 additions and may not appear in older captures.
+این تصاویر رابط اصلی و پیش‌نمایش را نشان می‌دهند. Eco Mode و Duck Mode از بهبودهای کوچک نسخه‌ی ۱.۳.۰ هستند و ممکن است در عکس‌های قدیمی دیده نشوند.
 
-## Privacy and safety
+## 🔐 حریم خصوصی و امنیت
 
-- Local-first and offline: no uploads, accounts, telemetry, or tracking.
-- Source files are not modified.
-- Existing outputs are not overwritten; conversion writes through a temporary file and commits atomically.
-- Cancellation cleans only SubHardener's own temporary files.
-- FFmpeg is invoked with argument arrays, not shell interpolation.
-- Untrusted media is still decoded by FFmpeg; SubHardener does not sandbox FFmpeg itself.
+- همه‌چیز روی سیستم خودت انجام می‌شود: نه آپلودی هست، نه حساب کاربری، نه تله‌متری و نه ردیابی.
+- فایل اصلی دست‌نخورده می‌ماند.
+- خروجی قبلی بازنویسی نمی‌شود؛ تبدیل اول در فایل موقت انجام می‌شود و فقط پس از پایان موفق، جایگزین فایل نهایی می‌شود.
+- لغو کردن تبدیل فقط فایل‌های موقت خود SubHardener را پاک می‌کند.
+- FFmpeg مستقیم با آرایه‌ی آرگومان‌ها اجرا می‌شود، نه از طریق Shell و ساختن دستور متنی.
+- فایل‌های ویدیویی نامطمئن همچنان با FFmpeg خوانده و رمزگشایی می‌شوند و SubHardener خود FFmpeg را در محیط ایزوله اجرا نمی‌کند.
 
-## Build from source
+## 🛠️ ساخت از سورس
 
-Requirements: Rust stable, Node.js 22, and FFmpeg/FFprobe with libass `subtitles`, libx264, and AAC.
+پیش‌نیازها: Rust پایدار، Node.js 22 و FFmpeg/FFprobe دارای `libass`، فیلتر `subtitles`، `libx264` و AAC.
+
+<div dir="ltr">
 
 ```bash
 npm ci
@@ -92,27 +98,29 @@ npm run build
 npm run tauri dev
 ```
 
-Windows packaging also needs MSVC C++ Build Tools and the Windows SDK. Ubuntu packaging needs Tauri's Linux system libraries, including WebKitGTK 4.1.
+</div>
 
-CI runs on Windows and Ubuntu. Pushing a `v*` tag builds Windows Lite, Windows Full, Ubuntu `.deb`/AppImage, and `SHA256SUMS.txt`.
+برای بسته‌بندی ویندوز به MSVC و Windows SDK نیاز است و برای Ubuntu به کتابخانه‌های سیستمی Tauri (از جمله WebKitGTK 4.1).
 
-## Documentation
+CI روی ویندوز و اوبونتو اجرا می‌شود. با انتشار تگ `v*`، بسته‌های Windows Lite، Windows Full، Ubuntu (`.deb`/AppImage) و `SHA256SUMS.txt` به‌صورت خودکار ساخته می‌شوند.
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Test report](docs/TEST_REPORT.md)
-- [Licensing](docs/LICENSING.md)
-- [Persian fonts](docs/PERSIAN_FONTS.md)
-- [Changelog](CHANGELOG.md)
+## 📚 مستندات
 
-> Some v1.3.0 polish — Eco Mode, Duck Mode, ETA and docs — was pair-built with Ordaki, Ata's Muse assistant on the Mars relay. Ata reviewed and shipped it. 🦆🪐
+- [معماری](docs/ARCHITECTURE.md)
+- [نقشه راه](docs/ROADMAP.md)
+- [گزارش تست](docs/TEST_REPORT.md)
+- [لایسنس‌ها](docs/LICENSING.md)
+- [فونت‌های فارسی](docs/PERSIAN_FONTS.md)
+- [تغییرات نسخه‌ها](CHANGELOG.md)
 
-## License
+## 📄 لایسنس
 
-GPL-3.0-or-later. FFmpeg and Vazirmatn keep their own licenses; see [docs/LICENSING.md](docs/LICENSING.md).
+GPL-3.0-or-later. لایسنس FFmpeg و وزیرمتن جدا هستند؛ [docs/LICENSING.md](docs/LICENSING.md) را ببینید.
 
 <div align="center">
 
-*Made with stubbornness and one duck. 🦆*
+*ساخته‌شده با لجبازی و یک اردک. 🦆*
+
+</div>
 
 </div>
