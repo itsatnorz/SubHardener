@@ -10,8 +10,8 @@
 [![Release](https://img.shields.io/github/v/release/itsatnorz/SubHardener?style=flat-square)](https://github.com/itsatnorz/SubHardener/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/itsatnorz/SubHardener/total?style=flat-square)](https://github.com/itsatnorz/SubHardener/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
-[![Platforms](https://img.shields.io/badge/Windows%20%7C%20Ubuntu-2ea44f?style=flat-square)](#download)
-[![Offline](https://img.shields.io/badge/local--first%20%7C%20offline-6f42c1?style=flat-square)](#privacy-and-safety)
+[![Platforms](https://img.shields.io/badge/Windows%20%7C%20Ubuntu-2ea44f?style=flat-square)](#-download)
+[![Offline](https://img.shields.io/badge/local--first%20%7C%20offline-6f42c1?style=flat-square)](#-privacy-and-safety)
 
 [🇮🇷 فارسی](README.md) | 🇬🇧 English
 
